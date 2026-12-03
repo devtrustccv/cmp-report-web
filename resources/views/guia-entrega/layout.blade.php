@@ -11,7 +11,6 @@
       $dados          -> App\Models\GuiaEntregaDto
       $dataImpressao  -> data/hora de impressão (rodapé "Imp.:")
       $userName       -> utilizador que imprime (rodapé "Util.:")
-      $qrcode_base64  -> (opcional) PNG do QR code em base64
 --}}
 @php
     $fonte        = $fonte ?? 'arial';
@@ -100,17 +99,18 @@
             font-size: 10pt;
         }
 
+        /* nº de processo, por baixo da linha da licença/via (sem título) */
+        .nr-processo {
+            font-size: 10pt;
+            font-weight: bold;
+            height: 16pt; /* altura fixa: o quadro fica igual mesmo sem nº de processo */
+        }
+
         .qr-sub-title {
             font-size: 10pt;
             font-weight: bold;
             margin: 2mm 2mm 3mm 2mm;
             border-bottom: 1px solid #757b7c;
-        }
-
-        .qr-size {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto;
         }
 
         /* ---------- Corpo ---------- */
@@ -211,11 +211,7 @@
                 <div class="holder-qrcode">
                     <div class="qr-title">Nº Licença / Via</div>
                     <div class="qr-sub-title">@yield('licenca_via')</div>
-                    <div class="qr-size">
-                        @if(!empty($qrcode_base64))
-                            <img src="data:image/png;base64,{{ $qrcode_base64 }}" style="width:80px; height:80px;">
-                        @endif
-                    </div>
+                    <div class="nr-processo">@yield('processo')</div>
                 </div>
             </td>
         </tr>

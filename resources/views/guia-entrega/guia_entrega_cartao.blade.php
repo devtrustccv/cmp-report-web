@@ -21,6 +21,11 @@
     {{ $referenciaNegocio }} / {{ $via }}ª
 @endsection
 
+@section('processo')
+    {!! filled($dados->nrProcesso ?? null) ? e($dados->nrProcesso) : '&nbsp;' !!}
+@endsection
+
+
 @section('content')
     <p class="titulo-documento">Guia de Entrega do Cartão</p>
     <p class="subtitulo-documento">{{ $tipoCartao }}</p>

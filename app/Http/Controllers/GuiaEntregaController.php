@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\DocumentoNaoEncontradoException;
 use App\Http\Helpers\BasicMethods;
-use App\Http\Helpers\QrCodeHelper;
 use App\Services\AppService;
 use Exception;
 use Illuminate\Http\Request;
@@ -47,12 +46,6 @@ class GuiaEntregaController extends Controller
 
         try {
 
-            $qrcode_base64 = QrCodeHelper::generateReportQrCode(
-                'reports/guia-entrega',
-                $idImpressao,
-                true
-            );
-
             $dados = $this->appService->getGuiaEntrega($idImpressao);
 
             return BasicMethods::generateReport(
@@ -62,7 +55,6 @@ class GuiaEntregaController extends Controller
                     'dataAtual' => now()->format('d/m/Y'),
                     'dataImpressao' => now()->format('d-m-Y H:i'),
                     'userName' => $userName,
-                    'qrcode_base64' => $qrcode_base64,
                     'isVerificacao' => 3,
                 ],
                 'guia_entrega_cartao_' . $idImpressao . '.pdf',
