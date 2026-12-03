@@ -5,6 +5,7 @@ use App\Http\Controllers\{
     AtestadoController,
     DeclaracaoController,
     ExpedientesIntervenienteController,
+    GuiaEntregaController,
     ImpostoCirculacaoController,
     DocumentController,
     CertidaoMatricialController,
@@ -34,6 +35,7 @@ Route::prefix('/')->group(function () {
     Route::get('reports/imposto-circulacao/{token}', [ImpostoCirculacaoController::class, 'gerar']);
     Route::get('reports/expedientes-interveniente/{token}', [ExpedientesIntervenienteController::class, 'gerar']);
     Route::get('reports/lista-pedido/{token}', [ExpedientesIntervenienteController::class, 'listaPedido']);
+    Route::get('reports/guia-entrega', [GuiaEntregaController::class, 'gerar']);
 
 });
 
