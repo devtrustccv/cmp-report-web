@@ -11,6 +11,7 @@ use App\Models\DacaoCumprimentoDto;
 use App\Models\DeclaracaoPrediosRegistadosDto;
 use App\Models\DoacaoDto;
 use App\Models\ExpedienteEncaminhadoDto;
+use App\Models\GuiaEntregaDto;
 use App\Models\ListaPedidoItemDto;
 use App\Models\PartilhaDto;
 use App\Models\PermutaDto;
@@ -312,6 +313,38 @@ class AppService extends BaseApiService
                 $dados['pedidos'] ?? []
             ),
         ];
+    }
+
+    /**
+     * GET {URL_API}/impressao?impressaoId={id}
+     */
+    public function getGuiaEntrega(int $impressaoId): GuiaEntregaDto
+    {
+        $response = $this->get('impressao', ['impressaoId' => $impressaoId]);
+
+        if ($response->status() === 404) {
+            throw new DocumentoNaoEncontradoException('Documento não encontrado.');
+        }
+
+        if ($response->failed()) {
+            $erroApi = $response->json('msg') ?? $response->json('message') ?? $response->json('error') ?? $response->body();
+
+            throw new Exception($erroApi ?: 'Erro ao consumir API.');
+        }
+
+        if ($response->json('status') === false) {
+            throw new Exception($response->json('msg') ?: 'Erro ao consumir API.');
+        }
+
+        $dados = $response->json('data');
+
+        if (empty($dados)) {
+            Log::warning('getGuiaEntrega: resposta sem dados', ['impressaoId' => $impressaoId, 'body' => $response->body()]);
+
+            throw new DocumentoNaoEncontradoException('Documento não encontrado.');
+        }
+
+        return new GuiaEntregaDto($dados);
     }
 
     /**
