@@ -26,6 +26,7 @@ class CertidaoLicenciamentoDto
     public ?string $nrDocumento = null;
     public ?string $localidade = null;
     public ?string $localiadde = null;
+    public ?string $juridica = null; // "SIM" -> declaração para entidade judicial (ver isJuridica())
 
     private const EXTENSO = [
         1 => 'um', 2 => 'dois', 3 => 'três', 4 => 'quatro', 5 => 'cinco', 6 => 'seis',
@@ -56,6 +57,27 @@ class CertidaoLicenciamentoDto
         $this->tipoDocumento = $data['tipoDocumento'] ?? null;
         $this->nrDocumento   = $data['nrDocumento'] ?? null;
         $this->localidade    = $data['localidade'] ?? null;
+        $this->juridica      = $data['juridica'] ?? null;
+    }
+
+    /** true quando a API envia juridica = "SIM" (aceita também "S", "true" e "1") */
+    public function isJuridica(): bool
+    {
+        return in_array(strtoupper(trim((string) $this->juridica)), ['SIM', 'S', 'TRUE', '1'], true);
+    }
+
+    /** Nomes dos titulares a negrito, sem documento: "<strong>A</strong>" / "<strong>A</strong> e <strong>B</strong>" */
+    public function titularesNomesTexto(): string
+    {
+        $nomes = array_map(fn (array $t) => '<strong>' . e($t['nome']) . '</strong>', $this->titulares());
+
+        if (count($nomes) <= 1) {
+            return $nomes[0] ?? '';
+        }
+
+        $ultimo = array_pop($nomes);
+
+        return implode(', ', $nomes) . ' e ' . $ultimo;
     }
 
     /** Ex.: "três (03)" */
