@@ -51,7 +51,7 @@
 
         <table class="ref-data">
             <tr>
-                <td>N. Ref. {{ $dados->nrCertidao }}/CMP/DAF/LC/{{ now()->year }}</td>
+                <td>N. Ref. {{ trim(explode('/', (string) $dados->nrCertidao)[0]) }}/CMP/DAF/LC/{{ now()->year }}</td>
                 <td class="data">Praia, {{ $dataEmissao }}</td>
             </tr>
         </table>
