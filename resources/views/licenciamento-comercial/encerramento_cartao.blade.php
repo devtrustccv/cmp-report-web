@@ -51,7 +51,7 @@
 
         <table class="ref-data">
             <tr>
-                <td>N. Ref. {{ $dados->nrCertidao }}/CMP/DAF/LC/{{ now()->year }}</td>
+                <td>N. Ref. {{ trim(explode('/', (string) $dados->nrCertidao)[0]) }}/CMP/DAF/LC/{{ now()->year }}</td>
                 <td class="data">Praia, {{ $dataEmissao }}</td>
             </tr>
         </table>
@@ -59,7 +59,7 @@
         <p style="margin-bottom: 30px;">ASSUNTO: Informação</p>
 
         <p>
-            Em resposta a vossa nota referente ao ofício nº <strong>{{ $dados->nrPedido }}</strong>,
+            Em resposta a vossa nota referente ao ofício nº <strong>{{ $dados->referenteAoOficio }}</strong>,
             informamos que ao consultar o cadastro comercial existente neste serviço,
             em nome do Sr. {!! $dados->titularesNomesTexto() !!}, não se encontra registado nenhum
             Alvará/licença comercial, licenciado em nome da mesma.@preencher

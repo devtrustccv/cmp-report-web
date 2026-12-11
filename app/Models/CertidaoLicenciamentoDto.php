@@ -27,6 +27,7 @@ class CertidaoLicenciamentoDto
     public ?string $localidade = null;
     public ?string $localiadde = null;
     public ?string $juridica = null; // "SIM" -> declaração para entidade judicial (ver isJuridica())
+    public ?string $referenteAoOficio = null; // nº do ofício da entidade judicial, ex.: "49/SCITECO – 1ª B/26"
 
     private const EXTENSO = [
         1 => 'um', 2 => 'dois', 3 => 'três', 4 => 'quatro', 5 => 'cinco', 6 => 'seis',
@@ -58,6 +59,7 @@ class CertidaoLicenciamentoDto
         $this->nrDocumento   = $data['nrDocumento'] ?? null;
         $this->localidade    = $data['localidade'] ?? null;
         $this->juridica      = $data['juridica'] ?? null;
+        $this->referenteAoOficio = $data['referenteAoOficio'] ?? null;
     }
 
     /** true quando a API envia juridica = "SIM" (aceita também "S", "true" e "1") */
