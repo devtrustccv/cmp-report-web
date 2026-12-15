@@ -33,6 +33,10 @@ class ValidadorController extends Controller
             'label' => 'IUP - Terreno',
             'path'  => 'iupterreno',
         ],
+        'iuppermuta' => [
+            'label' => 'IUP - Permuta',
+            'path'  => 'iuppermuta',
+        ],
         'compra-venda' => [
             'label' => 'Compra e Venda',
             'path'  => 'compra-venda',
