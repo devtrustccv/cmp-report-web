@@ -81,6 +81,7 @@
             text-align: right;
             font-size: 11px;
             text-decoration: underline;
+            white-space: nowrap;
         }
 
         .colunas {
