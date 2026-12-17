@@ -93,6 +93,11 @@
             padding: 14px 8px;
         }
 
+        /* Prolonga o rectângulo maior até junto do rodapé */
+        tr.colunas > td {
+            padding-bottom: 170px;
+        }
+
         .col-caracteristicas {
             width: 30%;
             border-right: 1px solid #000;
