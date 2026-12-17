@@ -252,7 +252,7 @@
                         <div class="linha2">DECLARAÇÃO PARA REGISTO DO DÍSTICO</div>
                     </td>
                     <td style="width:0;">
-                        <div class="numero">{{ $dados->numero ?? '' }}</div>
+                        <div class="numero">1ª Via</div>
                     </td>
                 </tr>
             </table>
