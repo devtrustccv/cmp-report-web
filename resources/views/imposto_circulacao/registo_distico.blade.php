@@ -3,20 +3,24 @@
     <meta charset="UTF-8">
     <style>
         @page {
-            margin: 25px 25px 150px 25px;
+            margin: 25px 25px 175px 25px;
         }
 
         body {
-            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-family: 'Courier New', Courier, monospace;
             font-size: 11px;
+        }
+
+        table, th, td {
+            font-family: 'Courier New', Courier, monospace;
         }
 
         footer {
             position: fixed;
-            bottom: -130px;
+            bottom: -155px;
             left: 0;
             right: 0;
-            height: 140px;
+            height: 165px;
         }
 
         .top-bar {
@@ -25,29 +29,35 @@
         }
 
         .top-bar td {
-            font-size: 9px;
+            vertical-align: top;
+        }
+
+        .top-bar .republica {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .top-bar .modelo {
+            text-align: right;
+            font-size: 10px;
+            white-space: nowrap;
         }
 
         .cabecalho {
             text-align: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .cabecalho img {
-            width: 55px;
-            height: 55px;
+            width: 60px;
+            height: 60px;
             display: block;
-            margin: 0 auto 6px auto;
-        }
-
-        .cabecalho .republica {
-            font-size: 10px;
+            margin: 0 auto 4px auto;
         }
 
         .cabecalho .camara {
-            font-size: 13px;
+            font-size: 16px;
             font-weight: bold;
-            margin-top: 2px;
         }
 
         .quadro {
@@ -61,14 +71,10 @@
             border-bottom: 1px solid #000;
         }
 
-        .quadro-titulo .linha1 {
-            font-weight: bold;
-            font-size: 12px;
-        }
-
+        .quadro-titulo .linha1,
         .quadro-titulo .linha2 {
-            font-weight: bold;
-            font-size: 12px;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         .quadro-titulo .numero {
@@ -182,36 +188,40 @@
             text-align: center;
         }
 
+        table.imposto td.taxa {
+            padding: 2px 3px;
+        }
+
+        table.imposto table.taxa-detalhe {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.imposto table.taxa-detalhe td {
+            border: none;
+            padding: 1px 0;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        table.imposto table.taxa-detalhe td.valor {
+            text-align: right;
+            padding-left: 4px;
+        }
+
+        table.imposto table.taxa-detalhe tr.total td {
+            border-top: 1px solid #000;
+            font-weight: bold;
+            padding-top: 2px;
+        }
+
         .assinatura {
             margin-top: 28px;
         }
 
-        .rodape-emissao {
-            width: 100%;
-            margin-top: 6px;
-            font-size: 8px;
-        }
-
-        .rodape-pagamento {
-            border: 1px solid #000;
-            width: 100%;
-            margin-top: 8px;
-            border-collapse: collapse;
-        }
-
-        .rodape-pagamento td {
-            padding: 4px 8px;
-            vertical-align: middle;
-            font-size: 9px;
-        }
-
-        .rodape-pagamento .divisor {
-            border-left: 1px solid #000;
-        }
-
-        .validation-code {
-            font-weight: bold;
-            font-size: 13px;
+        /* Rodapé igual aos recibos de IUP (duc.footer) */
+        footer, footer table, footer th, footer td {
+            font-family: 'DejaVu Sans', sans-serif;
         }
     </style>
 </head>
@@ -219,16 +229,16 @@
 
 @include('components.watermark', ['estado' => null])
 
-<table class="top-bar">
+<table class="top-bar" cellspacing="0" cellpadding="0">
     <tr>
-        <td></td>
-        <td style="text-align:right;">MOD.5 (art. 7º,nº5 do regulamento)</td>
+        <td style="width:28%;"></td>
+        <td class="republica" style="width:40%;">República de Cabo Verde</td>
+        <td class="modelo" style="width:32%;">MOD.5(art. 7º,nº5 do regulamento)</td>
     </tr>
 </table>
 
 <div class="cabecalho">
     <img src="{{ public_path('images/logo_CMPRAIA.png') }}" alt="Logo">
-    <div class="republica">República de Cabo Verde</div>
     <div class="camara">Câmara Municipal da Praia</div>
 </div>
 
@@ -360,28 +370,37 @@
             <table class="imposto">
                 <tr>
                     <th rowspan="2" style="width:16%;">Ano</th>
-                    <th colspan="3">Dístico</th>
+                    <th colspan="2">Dístico</th>
                     <th rowspan="2">Taxa</th>
                 </tr>
                 <tr>
                     <th style="width:14%;">Série</th>
                     <th style="width:16%;">Número</th>
-                    <th></th>
                 </tr>
                 <tr>
-                    <td rowspan="4" style="vertical-align:middle;">{{ $dados->ano ?? '' }}</td>
-                    <td rowspan="4" style="vertical-align:middle;">{{ $dados->disticoSerie ?? '' }}</td>
-                    <td rowspan="4" style="vertical-align:middle;">{{ $dados->disticoNumero ?? '' }}</td>
-                    <td style="text-align:left;">Valor: {{ \App\Http\Utils::formatarComSeparador($dados->taxaValor ?? 0) }}</td>
-                </tr>
-                <tr>
-                    <td style="text-align:left;">Impresso: {{ \App\Http\Utils::formatarComSeparador($dados->taxaImpresso ?? 0) }}</td>
-                </tr>
-                <tr>
-                    <td style="text-align:left;">Juros: {{ \App\Http\Utils::formatarComSeparador($dados->taxaJuros ?? 0) }}</td>
-                </tr>
-                <tr>
-                    <td style="text-align:left; font-weight:bold;">Total: {{ \App\Http\Utils::formatarComSeparador($dados->taxaTotal ?? 0) }}</td>
+                    <td style="vertical-align:middle;">{{ $dados->ano ?? '' }}</td>
+                    <td style="vertical-align:middle;">{{ $dados->disticoSerie ?? '' }}</td>
+                    <td style="vertical-align:middle;">{{ $dados->disticoNumero ?? '' }}</td>
+                    <td class="taxa">
+                        <table class="taxa-detalhe">
+                            <tr>
+                                <td>Valor:</td>
+                                <td class="valor">{{ \App\Http\Utils::formatarComSeparador($dados->taxaValor ?? 0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Impresso:</td>
+                                <td class="valor">{{ \App\Http\Utils::formatarComSeparador($dados->taxaImpresso ?? 0) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Juros:</td>
+                                <td class="valor">{{ \App\Http\Utils::formatarComSeparador($dados->taxaJuros ?? 0) }}</td>
+                            </tr>
+                            <tr class="total">
+                                <td>Total:</td>
+                                <td class="valor">{{ \App\Http\Utils::formatarComSeparador($dados->taxaTotal ?? 0) }}</td>
+                            </tr>
+                        </table>
+                    </td>
                 </tr>
             </table>
 
@@ -405,44 +424,18 @@
 </table>
 
 <footer>
-    <table class="rodape-emissao">
-        <tr>
-            <td style="width:60%;">Declaração Produzida pelo Sistema Informático &nbsp; Cobrado Por: {{ $dados->cobradoPor ?? '' }}</td>
-            <td style="width:40%; text-align:right;">{{ $dados->dataEmissao ?? '' }}</td>
-        </tr>
-    </table>
-
-    <table class="rodape-pagamento" cellspacing="0" cellpadding="0">
-        <tr>
-            <td style="width:32%;">
-                <table width="100%">
-                    <tr>
-                        <td style="width:36px;">
-                            <img src="{{ public_path('images/logo_sisp-01.png') }}" alt="vint4"
-                                 style="width:32px; height:32px; display:block;">
-                        </td>
-                        <td>
-                            <div style="font-weight:bold; font-size:8.5px;">Dados de Pagamento</div>
-                            <div>Referência: {{ $dados->referencia ?? '' }}</div>
-                            <div>Entidade: {{ $dados->entidade ?? '' }}</div>
-                            <div>Valor: {{ \App\Http\Utils::formatarComSeparador($dados->taxaTotal ?? 0) }}</div>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-            <td class="divisor" style="width:48%; text-align:center;">
-                <div style="font-weight:bold;">Contra Prova/Validation Code:</div>
-                <div class="validation-code">{{ '@' . ($dados->codigoBarra ?? '') . '@' }}</div>
-                <div style="font-size:8px;">{{ $dados->codigoBarra ?? '' }}</div>
-                <div style="font-size:7.5px; margin-top:2px;">Faça download do seu recibo indo para: www.lojacmp.com/autentica-recibo</div>
-            </td>
-            <td class="divisor" style="width:20%; text-align:center;">
-                @if(!empty($qrcode_base64))
-                    <img src="data:image/png;base64,{{ $qrcode_base64 }}" style="width:50px; height:50px;">
-                @endif
-            </td>
-        </tr>
-    </table>
+    @include('duc.footer', [
+        'dados' => (object) [
+            'data_emissao'   => $dados->dataEmissao,
+            'emitido_por'    => $dados->emitidoPor,
+            'data_pagamento' => $dados->dataPagamento,
+            'cobrado_por'    => $dados->cobradoPor,
+            'meioPagamento'  => $dados->meioPagamento,
+            'duc'            => $dados->referencia,
+            'total_pago'     => $dados->taxaTotal,
+            'codigoBarra'    => $dados->codigoBarra,
+        ],
+    ])
 </footer>
 
 </body>

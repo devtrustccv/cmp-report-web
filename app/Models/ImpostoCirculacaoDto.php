@@ -34,8 +34,12 @@ class ImpostoCirculacaoDto
     public ?string $registoNumero = null;
     public ?string $dataRegisto = null;
 
-    public ?string $cobradoPor = null;
+    // Rodapé (igual aos recibos de IUP)
     public ?string $dataEmissao = null;
+    public ?string $emitidoPor = null;
+    public ?string $dataPagamento = null;
+    public ?string $cobradoPor = null;
+    public ?string $meioPagamento = null;
 
     // Dados de pagamento / validação
     public ?string $referencia = null;
@@ -70,8 +74,11 @@ class ImpostoCirculacaoDto
         $this->registoNumero = $data['registoNumero'] ?? null;
         $this->dataRegisto = $data['dataRegisto'] ?? null;
 
-        $this->cobradoPor = $data['cobradoPor'] ?? null;
         $this->dataEmissao = $data['dataEmissao'] ?? null;
+        $this->emitidoPor = $data['emitidoPor'] ?? null;
+        $this->dataPagamento = $data['dataPagamento'] ?? null;
+        $this->cobradoPor = $data['cobradoPor'] ?? null;
+        $this->meioPagamento = $data['meioPagamento'] ?? null;
 
         $this->referencia = $data['referencia'] ?? null;
         $this->entidade = $data['entidade'] ?? '112';
