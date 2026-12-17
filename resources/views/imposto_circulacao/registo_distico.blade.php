@@ -227,7 +227,7 @@
 </head>
 <body>
 
-@include('components.watermark', ['estado' => null])
+@include('components.watermark', ['estado' => $dados->estado ?? 'REQ_PAG'])
 
 <table class="top-bar" cellspacing="0" cellpadding="0">
     <tr>
@@ -311,36 +311,44 @@
         {{-- MARCA DO VEÍCULO --}}
         <td class="col-marca">
             <div class="subtitulo">Marca do Veículo</div>
+            @php
+                $marcasAutomovel = ['Austin','BMW','Citroen','Datsun','Fiat','Ford','Mercedes','Morris','Opel','Peugeot','Renault','Sinca','Toyota','Vauxball','Volkswagen'];
+                $marcasMotociclos = ['BMW Heiuel MZ','BSA','OZ Jawa','Honda, Suzuky','Yamaha, Kawasaky'];
+                $categoria = $dados->marcaCategoria ?? null;
+                $marcaUp = mb_strtoupper(trim($dados->marca ?? ''));
+                $listaCategoria = $categoria === 'MOTOCICLOS' ? $marcasMotociclos : $marcasAutomovel;
+                $outraMarca = $marcaUp !== '' && !in_array($marcaUp, array_map('mb_strtoupper', $listaCategoria), true);
+            @endphp
 
             <div class="subtitulo" style="margin-top:10px;">AUTOMÓVEL</div>
             <table class="opcao">
-                @foreach(['Austin','BMW','Citroen','Datsun','Fiat','Ford','Mercedes','Morris','Opel','Peugeot','Renault','Sinca','Toyota','Vauxball','Volkswagen'] as $marcaOpcao)
+                @foreach($marcasAutomovel as $marcaOpcao)
                     <tr>
                         <td class="label">{{ $marcaOpcao }}</td>
                         <td class="pontos">.....................</td>
-                        <td class="caixa"><span class="checkbox">{{ ($dados->marcaCategoria ?? null) === 'AUTOMOVEL' && ($dados->marca ?? null) === $marcaOpcao ? 'X' : '' }}</span></td>
+                        <td class="caixa"><span class="checkbox">{{ $categoria === 'AUTOMOVEL' && $marcaUp === mb_strtoupper($marcaOpcao) ? 'X' : '' }}</span></td>
                     </tr>
                 @endforeach
                 <tr>
-                    <td class="label">&nbsp;</td>
+                    <td class="label">{{ $categoria === 'AUTOMOVEL' && $outraMarca ? $dados->marca : '' }}&nbsp;</td>
                     <td class="pontos">.....................</td>
-                    <td class="caixa"><span class="checkbox"></span></td>
+                    <td class="caixa"><span class="checkbox">{{ $categoria === 'AUTOMOVEL' && $outraMarca ? 'X' : '' }}</span></td>
                 </tr>
             </table>
 
             <div class="subtitulo" style="margin-top:12px;">MOTOCICLOS</div>
             <table class="opcao">
-                @foreach(['BMW Heiuel MZ','BSA','OZ Jawa','Honda, Suzuky','Yamaha, Kawasaky'] as $marcaOpcao)
+                @foreach($marcasMotociclos as $marcaOpcao)
                     <tr>
                         <td class="label">{{ $marcaOpcao }}</td>
                         <td class="pontos">.....................</td>
-                        <td class="caixa"><span class="checkbox">{{ ($dados->marcaCategoria ?? null) === 'MOTOCICLOS' && ($dados->marca ?? null) === $marcaOpcao ? 'X' : '' }}</span></td>
+                        <td class="caixa"><span class="checkbox">{{ $categoria === 'MOTOCICLOS' && $marcaUp === mb_strtoupper($marcaOpcao) ? 'X' : '' }}</span></td>
                     </tr>
                 @endforeach
                 <tr>
-                    <td class="label">&nbsp;</td>
+                    <td class="label">{{ $categoria === 'MOTOCICLOS' && $outraMarca ? $dados->marca : '' }}&nbsp;</td>
                     <td class="pontos">.....................</td>
-                    <td class="caixa"><span class="checkbox"></span></td>
+                    <td class="caixa"><span class="checkbox">{{ $categoria === 'MOTOCICLOS' && $outraMarca ? 'X' : '' }}</span></td>
                 </tr>
             </table>
         </td>

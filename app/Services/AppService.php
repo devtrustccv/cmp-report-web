@@ -12,6 +12,7 @@ use App\Models\DeclaracaoPrediosRegistadosDto;
 use App\Models\DoacaoDto;
 use App\Models\ExpedienteEncaminhadoDto;
 use App\Models\GuiaEntregaDto;
+use App\Models\ImpostoCirculacaoDto;
 use App\Models\ListaPedidoItemDto;
 use App\Models\PartilhaDto;
 use App\Models\PermutaDto;
@@ -185,6 +186,16 @@ class AppService extends BaseApiService
         return $this->getDto(
             "reports/iup-terreno/{$id}",
             TerrenoDto::class,
+            [],
+            $this->reportHeaders()
+        );
+    }
+
+    public function getImpostoCirculacao(int $duc): ImpostoCirculacaoDto
+    {
+        return $this->getDto(
+            "reports/ica-automovel/{$duc}",
+            ImpostoCirculacaoDto::class,
             [],
             $this->reportHeaders()
         );

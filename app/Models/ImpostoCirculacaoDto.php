@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+/**
+ * Recibo do Imposto de Circulação Automóvel (ICA).
+ * Construído a partir da resposta de GET reports/ica-automovel/{duc}.
+ */
 class ImpostoCirculacaoDto
 {
-    public ?int $id = null;
+    public ?int $duc = null;
     public ?string $numero = null;
+    public ?string $estado = null;
 
     // Características do veículo
     public ?string $especie = null;        // AUTOMOVEL | MOTOCICLOS
@@ -15,8 +20,7 @@ class ImpostoCirculacaoDto
 
     // Marca do veículo
     public ?string $marcaCategoria = null; // AUTOMOVEL | MOTOCICLOS
-    public ?string $marca = null;          // nome da marca (deve corresponder a uma das opções fixas) ou null para "outra"
-    public ?string $outraMarca = null;
+    public ?string $marca = null;
 
     // Proprietário do veículo
     public ?string $proprietarioNome = null;
@@ -46,42 +50,109 @@ class ImpostoCirculacaoDto
     public ?string $entidade = '112';
     public ?string $codigoBarra = null;
 
+    /** Faixas de cilindrada usadas na view: chave => [mínimo exclusivo, máximo inclusivo] */
+    public const FAIXAS_CILINDRADA = [
+        '50-180'    => [49, 180],
+        '180-350'   => [180, 350],
+        '350-750'   => [350, 750],
+        '750-1000'  => [750, 1000],
+        '1000-1300' => [1000, 1300],
+        '1300-1750' => [1300, 1750],
+        '1750-2600' => [1750, 2600],
+        '2600-3500' => [2600, 3500],
+        '3500+'     => [3500, PHP_INT_MAX],
+    ];
+
     public function __construct(array $data = [])
     {
-        $this->id = $data['id'] ?? null;
-        $this->numero = $data['numero'] ?? null;
+        $this->duc = isset($data['duc']) ? (int) $data['duc'] : null;
+        $this->numero = isset($data['duc']) ? (string) $data['duc'] : null;
+        $this->estado = $data['estado'] ?? null;
 
-        $this->especie = $data['especie'] ?? null;
-        $this->cilindrada = $data['cilindrada'] ?? null;
+        $this->especie = self::normalizarEspecie($data['especie'] ?? null);
+        $this->cilindrada = self::faixaCilindrada($data['cilindrada'] ?? null);
         $this->matricula = $data['matricula'] ?? null;
-        $this->anoMatricula = $data['anoMatricula'] ?? null;
+        $this->anoMatricula = isset($data['ano']) ? (string) $data['ano'] : null;
 
-        $this->marcaCategoria = $data['marcaCategoria'] ?? null;
+        $this->marcaCategoria = $this->especie;
         $this->marca = $data['marca'] ?? null;
-        $this->outraMarca = $data['outraMarca'] ?? null;
 
-        $this->proprietarioNome = $data['proprietarioNome'] ?? null;
-        $this->proprietarioResidencia = $data['proprietarioResidencia'] ?? null;
+        $this->proprietarioNome = self::nomesUnicos($data['nome'] ?? null);
+        $this->proprietarioResidencia = $data['residencia'] ?? null;
 
-        $this->ano = $data['ano'] ?? null;
+        // Ano do imposto: ano do pagamento (ou da emissão, se ainda não pago)
+        $this->ano = self::extrairAno($data['data_pagamento'] ?? $data['data_emissao'] ?? null);
         $this->disticoSerie = $data['disticoSerie'] ?? null;
-        $this->disticoNumero = $data['disticoNumero'] ?? null;
-        $this->taxaValor = (float) ($data['taxaValor'] ?? 0);
-        $this->taxaImpresso = (float) ($data['taxaImpresso'] ?? 0);
-        $this->taxaJuros = (float) ($data['taxaJuros'] ?? 0);
-        $this->taxaTotal = (float) ($data['taxaTotal'] ?? 0);
+        $this->disticoNumero = isset($data['disticoNumero']) ? (string) $data['disticoNumero'] : null;
+        $this->taxaValor = (float) ($data['valor'] ?? 0);
+        $this->taxaImpresso = (float) ($data['impresso'] ?? 0);
+        $this->taxaJuros = (float) ($data['juros'] ?? 0);
+        $this->taxaTotal = (float) ($data['total_pago'] ?? 0);
 
-        $this->registoNumero = $data['registoNumero'] ?? null;
-        $this->dataRegisto = $data['dataRegisto'] ?? null;
+        $this->registoNumero = $this->numero;
+        $this->dataRegisto = self::soData($data['data_pagamento'] ?? null);
 
-        $this->dataEmissao = $data['dataEmissao'] ?? null;
-        $this->emitidoPor = $data['emitidoPor'] ?? null;
-        $this->dataPagamento = $data['dataPagamento'] ?? null;
-        $this->cobradoPor = $data['cobradoPor'] ?? null;
+        $this->dataEmissao = $data['data_emissao'] ?? null;
+        $this->emitidoPor = $data['emitido_por'] ?? null;
+        $this->dataPagamento = $data['data_pagamento'] ?? null;
+        $this->cobradoPor = $data['cobrado_por'] ?? null;
         $this->meioPagamento = $data['meioPagamento'] ?? null;
 
-        $this->referencia = $data['referencia'] ?? null;
-        $this->entidade = $data['entidade'] ?? '112';
+        $this->referencia = $this->numero;
         $this->codigoBarra = $data['codigoBarra'] ?? null;
+    }
+
+    /** "AUTOMÓVEL" / "Automovel" => AUTOMOVEL; "MOTOCICLO(S)" => MOTOCICLOS */
+    private static function normalizarEspecie(?string $especie): ?string
+    {
+        if ($especie === null || trim($especie) === '') {
+            return null;
+        }
+
+        $valor = strtoupper(strtr(trim($especie), ['Ó' => 'O', 'ó' => 'O']));
+
+        return str_starts_with($valor, 'MOTO') ? 'MOTOCICLOS' : (str_starts_with($valor, 'AUTO') ? 'AUTOMOVEL' : $valor);
+    }
+
+    /** 1975 => "1750-2600" */
+    private static function faixaCilindrada(mixed $cilindrada): ?string
+    {
+        if (!is_numeric($cilindrada)) {
+            return null;
+        }
+
+        $cc = (float) $cilindrada;
+
+        foreach (self::FAIXAS_CILINDRADA as $chave => [$min, $max]) {
+            if ($cc > $min && $cc <= $max) {
+                return $chave;
+            }
+        }
+
+        return null;
+    }
+
+    /** "A; B; B; B" => "A; B" */
+    private static function nomesUnicos(?string $nomes): ?string
+    {
+        if ($nomes === null) {
+            return null;
+        }
+
+        $lista = array_filter(array_map('trim', explode(';', $nomes)), fn ($n) => $n !== '');
+
+        return implode('; ', array_unique($lista));
+    }
+
+    /** "22/11/2006 00:00" => "2006" */
+    private static function extrairAno(?string $data): ?string
+    {
+        return ($data && preg_match('/\b(\d{4})\b/', $data, $m)) ? $m[1] : null;
+    }
+
+    /** "22/11/2006 00:00" => "22/11/2006" */
+    private static function soData(?string $data): ?string
+    {
+        return $data ? trim(explode(' ', trim($data))[0]) : null;
     }
 }
