@@ -39,5 +39,15 @@ class AppServiceProvider extends ServiceProvider
         if (! $this->app->environment('local')) {
             URL::forceScheme('https');
         }
+
+        // Atrás do proxy (ex.: dev em https://cmp-dev.gov.cv/cmp-web-report) a app recebe pedidos
+        // em http e sem o subcaminho. O APP_URL define o esquema e o caminho dos URLs gerados.
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if (str_starts_with($appUrl, 'https://')) {
+            URL::forceScheme('https');
+        }
+        if (trim((string) parse_url($appUrl, PHP_URL_PATH), '/') !== '') {
+            URL::forceRootUrl($appUrl);
+        }
     }
 }
