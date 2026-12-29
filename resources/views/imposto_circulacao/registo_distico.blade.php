@@ -81,6 +81,7 @@
             text-align: right;
             font-size: 11px;
             text-decoration: underline;
+            white-space: nowrap;
         }
 
         .colunas {
@@ -90,6 +91,11 @@
         .colunas td {
             vertical-align: top;
             padding: 14px 8px;
+        }
+
+        /* Prolonga o rectângulo maior até junto do rodapé */
+        tr.colunas > td {
+            padding-bottom: 170px;
         }
 
         .col-caracteristicas {
@@ -252,7 +258,7 @@
                         <div class="linha2">DECLARAÇÃO PARA REGISTO DO DÍSTICO</div>
                     </td>
                     <td style="width:0;">
-                        <div class="numero">{{ $dados->numero ?? '' }}</div>
+                        <div class="numero">1ª Via</div>
                     </td>
                 </tr>
             </table>

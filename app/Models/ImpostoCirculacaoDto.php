@@ -82,8 +82,11 @@ class ImpostoCirculacaoDto
 
         // Ano do imposto: ano do pagamento (ou da emissão, se ainda não pago)
         $this->ano = self::extrairAno($data['data_pagamento'] ?? $data['data_emissao'] ?? null);
-        $this->disticoSerie = $data['disticoSerie'] ?? null;
-        $this->disticoNumero = isset($data['disticoNumero']) ? (string) $data['disticoNumero'] : null;
+        // Dístico: a API devolve "serie" (Série) e "escalao" (Número)
+        $serie = $data['serie'] ?? $data['disticoSerie'] ?? null;
+        $numero = $data['escalao'] ?? $data['disticoNumero'] ?? null;
+        $this->disticoSerie = $serie !== null ? (string) $serie : null;
+        $this->disticoNumero = $numero !== null ? (string) $numero : null;
         $this->taxaValor = (float) ($data['valor'] ?? 0);
         $this->taxaImpresso = (float) ($data['impresso'] ?? 0);
         $this->taxaJuros = (float) ($data['juros'] ?? 0);
