@@ -33,9 +33,9 @@ class ValidadorController extends Controller
             'label' => 'IUP - Terreno',
             'path'  => 'iupterreno',
         ],
-        'iuppermuta' => [
-            'label' => 'IUP - Permuta',
-            'path'  => 'iuppermuta',
+        'ica' => [
+            'label' => 'ICA - Imposto de Circulação Automóvel',
+            'path'  => 'reports/imposto-circulacao',
         ],
         'compra-venda' => [
             'label' => 'Compra e Venda',
