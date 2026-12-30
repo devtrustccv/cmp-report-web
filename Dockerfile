@@ -38,7 +38,7 @@ RUN cp .env.example .env
 RUN composer install --no-interaction --optimize-autoloader --no-dev
 
 # Gera a key da aplicação
-RUN php artisan key:generate
+RUN php artisan key:generate --force
 
 # Script de arranque: corre o servidor HTTP e o scheduler (jobs agendados) em paralelo
 RUN chmod +x docker/start.sh

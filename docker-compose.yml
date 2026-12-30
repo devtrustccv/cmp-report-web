@@ -5,7 +5,7 @@ services:
     image: devtrustccv/cmp-report-web:0.0.1
     build:
       context: .
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     ports:
       - 8000:8000
     volumes:

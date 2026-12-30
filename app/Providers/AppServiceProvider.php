@@ -36,10 +36,6 @@ class AppServiceProvider extends ServiceProvider
         // @preencher -> "=====" até ao fim da linha atual. Usar SÓ no fim de um parágrafo (ver .preencher no layout)
         Blade::directive('preencher', fn () => '<span class="preencher">' . str_repeat('=', 300) . '</span>');
 
-        if (! $this->app->environment('local')) {
-            URL::forceScheme('https');
-        }
-
         // Atrás do proxy (ex.: dev em https://cmp-dev.gov.cv/cmp-web-report) a app recebe pedidos
         // em http e sem o subcaminho. O APP_URL define o esquema e o caminho dos URLs gerados.
         $appUrl = rtrim((string) config('app.url'), '/');
